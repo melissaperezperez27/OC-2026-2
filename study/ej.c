@@ -4,6 +4,10 @@
 extern uint32_t ClearBitRange( uint32_t dato, uint8_t start, uint8_t end );
 extern uint8_t CountSetBits( uint32_t dato );
 extern uint32_t SwapBytes32( uint32_t dato );
+extern int FindMax(int *arr, uint32_t len );
+extern uint32_t GetBitField( uint32_t dato, uint8_t pos, uint8_t width );
+extern int IsPalindrome(char *str);
+
 int main() {
     uint32_t x = 0xFFFFFFFF;
     x = ClearBitRange(x, 4, 11); 
@@ -23,6 +27,18 @@ int main() {
     uint32_t y;
     y = SwapBytes32(m); // y resulta en 0x78563412
     printf("SwapBytes32(x): %08X\n", y);
+
+    int numeros[] = { -15, 42, -3, 108, 7, -50 };
+    int mayor;
+    mayor = FindMax( numeros, 6 ); // mayor resulta con valor 108
+    printf("FindMax( numeros, 6 ) = %d\n", mayor);
+
+    uint32_t registro = 0x0000ABCD; // ... 1010 1011 1100 1101
+    uint32_t campo;
+    // Extrae 4 bits empezando desde la posición 4 (el nibble 'C' = 1100b = 0xC)
+    campo = GetBitField( registro, 4, 4 ); // campo resulta en 0x0000000C
+    printf("GetBitField( registro, 4, 8 ) %08X\n", campo);
+
 
     return 0;
 }

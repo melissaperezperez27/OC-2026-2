@@ -2,6 +2,11 @@ section .text
     global ClearBitRange
     global CountSetBits
     global SwapBytes32
+    global FindMax
+    global GetBitField
+    global IsPalindrome
+
+    ; an imi na
 
 ClearBitRange:
     push ebp 
@@ -54,23 +59,84 @@ CountSetBits:
 
 SwapBytes32:
     push ebp
-    push ebx
+    
     mov ebp, esp
     mov edx, [ebp+8]    ; 0x12345678    -   A B C D
                         ; 0x34567812    -   B C D A
                         ; 0x56783412    -   C D B A
                         ; 0x78563412    -   D C B A
+    mov ecx, 3
+    recorrimiento:
+        mov al, dl  ; 000D  -   00DC    - 0DCB  -   DCBA
+        rol eax, 8  ; 00D0  -   0DC0    - DCB0
+        shr edx, 8  ; 0ABC  -   00AB    - 000A
+    loop recorrimiento
+    mov al, dl
+    salir:
+    pop ebp
+    ret
+
+FindMax:
+    push ebp
+    mov ebp, esp
+    push esi
+    push ebx
+    mov esi, [ebp+8]    ; { -15, 42, -3, 108, 7, -50 }
+    mov ecx, [ebp+12]   ; 6
+                        ; mayor actual : eax
+                        ; num a comprobar ; edx
     
-    mov cl, 3
-    vueltas:
-        push cl
-        
-        mov bl, eax     ; D
-        ror eax, 
-        ror edx, 8
-        pop cl
-        loop vueltas
+    mov ebx, 0
+    mov eax, [esi+ebx]    ; posicion 0
+    encontrarMayor:
+        mov edx, [esi+ebx]
+        cmp eax, edx       
+        jge no_mayor
+        ; en caso de que si
+        mov eax, edx
+        no_mayor:
+        add ebx, 4
+        loop encontrarMayor
     pop ebx
+    pop esi
+    pop ebp
+    ret
+
+
+GetBitField:
+    push ebp
+    mov ebp, esp
+    push ebx
+    mov eax, [ebp+8] ;  0x0000ABCD
+    mov cl, [ebp+12] ; posicion de inicio (4)
+    mov ebx, [ebp+16]   ; cuantos Bits (8)
+    shr eax, cl    ; 0x00000ABC
+    mov ecx, ebx
+    mov ebx, 0
+    mascara:
+        rol ebx, 1
+        add ebx, 1
+    loop mascara
+    and eax, ebx
+    pop ebx
+    pop ebp
+    ret 
+
+IsPalindrome:
+    push ebp
+    mov ebp, esp
+    push esi
+    mov esi, [ebp+8]
+    mov ecx, 0
+    @@While: cmp al, 0
+        je @@End_While
+            add ecx, 1
+        jmp @While
+    @@End_While:
+
+    mov
+
+    pop esi
     pop ebp
     ret
 
