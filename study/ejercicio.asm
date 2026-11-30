@@ -5,6 +5,7 @@ section .text
     global FindMax
     global GetBitField
     global IsPalindrome
+    global isPrime
 
     ; an imi na
 
@@ -170,6 +171,34 @@ IsPalindrome:
     pop edi
     pop ebx
     pop esi
+    pop ebp
+    ret
+
+isPrime:
+    push ebp
+    mov ebp, esp
+    mov edx, [ebp+8] ; número
+    cmp edx, 1 ; 1-1, 0-1 = -1
+    jle no_primo
+    mov ecx, 2
+    comprobarPrimo:
+        imul ecx, ecx 
+        cmp edx, ecx    ; 3 - 4
+        ja si_primo
+        mov eax, edx
+        div ecx
+        cmp edx, 0
+        je no_primo
+        inc ecx
+    jmp comprobarPrimo
+    no_primo:
+    mov eax, 0
+    jmp finnn
+    si_primo:
+    mov eax, 1
+    jmp finnn
+
+    finnn:
     pop ebp
     ret
 

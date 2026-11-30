@@ -7,6 +7,7 @@ extern uint32_t SwapBytes32( uint32_t dato );
 extern int FindMax(int *arr, uint32_t len );
 extern uint32_t GetBitField( uint32_t dato, uint8_t pos, uint8_t width );
 extern int IsPalindrome(char *str);
+extern uint8_t isPrime(uint32_t dato);
 
 int main() {
     uint32_t x = 0xFFFFFFFF;
@@ -43,5 +44,11 @@ int main() {
     //char palindromo[] = "wais";
     int siono = IsPalindrome(palindromo);
     printf((siono == 1)? "Es palindromo\n" : "No es palindromo\n");
+
+    int num_primo = 8;
+    int primo = isPrime(num_primo);
+    printf("Función: uint8_t isPrime(uint32_t dato)\ndato: %d\nresultado: %d\n\n", num_primo, primo);
+
+
     return 0;
 }
