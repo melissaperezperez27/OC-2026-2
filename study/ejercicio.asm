@@ -1,6 +1,7 @@
 section .text
     global ClearBitRange
     global CountSetBits
+    global SwapBytes32
 
 ClearBitRange:
     push ebp 
@@ -49,6 +50,29 @@ CountSetBits:
     loop finCadena
     pop ebp 
     ret 
+
+
+SwapBytes32:
+    push ebp
+    push ebx
+    mov ebp, esp
+    mov edx, [ebp+8]    ; 0x12345678    -   A B C D
+                        ; 0x34567812    -   B C D A
+                        ; 0x56783412    -   C D B A
+                        ; 0x78563412    -   D C B A
+    
+    mov cl, 3
+    vueltas:
+        push cl
+        
+        mov bl, eax     ; D
+        ror eax, 
+        ror edx, 8
+        pop cl
+        loop vueltas
+    pop ebx
+    pop ebp
+    ret
 
 ; sudo apt update
 ; sudo apt install gcc-multilib nasm -y
