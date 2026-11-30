@@ -8,6 +8,7 @@ extern int FindMax(int *arr, uint32_t len );
 extern uint32_t GetBitField( uint32_t dato, uint8_t pos, uint8_t width );
 extern int IsPalindrome(char *str);
 extern uint8_t isPrime(uint32_t dato);
+extern uint32_t ModificarBit(uint32_t num, uint8_t pos, uint8_t op);
 
 int main() {
     uint32_t x = 0xFFFFFFFF;

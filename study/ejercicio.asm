@@ -176,20 +176,32 @@ IsPalindrome:
 
 isPrime:
     push ebp
-    mov ebp, esp
-    mov edx, [ebp+8] ; número
-    cmp edx, 1 ; 1-1, 0-1 = -1
+    mov ebp, esp 
+    push ebx
+    push esi
+    push edi 
+    mov esi , [ebp+8] ; número
+    
+    cmp esi, 1 ; 1-1, 0-1 = -1
     jle no_primo
     mov ecx, 2
-    comprobarPrimo:
-        imul ecx, ecx 
-        cmp edx, ecx    ; 3 - 4
-        ja si_primo
-        mov eax, edx
-        div ecx
-        cmp edx, 0
-        je no_primo
-        inc ecx
+   
+    mov edi, ecx   ; para ir sumando números 
+    
+    
+     comprobarPrimo:
+        mov edx, esi ; volver a cargar el num or 
+        mov ebx, edi ; para multiplicar 
+        imul ebx, ebx     ; n*n
+        cmp edx, ebx    ; 11 - 4
+        jl si_primo.       ; si ya es menor
+        
+        mov eax, edx   ; 11
+        mov edx, 0 ;limpiarlo 
+        div edi            ; 11/2
+        cmp esi, 0       ; 1 -0
+        je no_primo     ; si el residuo es 0
+        inc edi 
     jmp comprobarPrimo
     no_primo:
     mov eax, 0
@@ -199,6 +211,9 @@ isPrime:
     jmp finnn
 
     finnn:
+    pop edi 
+    pop esi
+    pop ebx
     pop ebp
     ret
 
