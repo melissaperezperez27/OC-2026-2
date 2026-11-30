@@ -39,6 +39,9 @@ int main() {
     campo = GetBitField( registro, 4, 4 ); // campo resulta en 0x0000000C
     printf("GetBitField( registro, 4, 8 ) %08X\n", campo);
 
-
+    char palindromo[] = "reconocer";
+    //char palindromo[] = "wais";
+    int siono = IsPalindrome(palindromo);
+    printf((siono == 1)? "Es palindromo\n" : "No es palindromo\n");
     return 0;
 }

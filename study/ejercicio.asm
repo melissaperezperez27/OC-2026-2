@@ -126,16 +126,49 @@ IsPalindrome:
     push ebp
     mov ebp, esp
     push esi
-    mov esi, [ebp+8]
-    mov ecx, 0
+    push ebx
+    push edi
+    mov esi, [ebp+8] ; re co n oc er
+    mov ebx, 0
+    mov al, [esi+0]
     @@While: cmp al, 0
         je @@End_While
-            add ecx, 1
-        jmp @While
+            mov al, [esi+ebx]
+            inc ebx
+        jmp @@While
     @@End_While:
 
-    mov
+    dec ebx
+    mov eax, 0
+    mov eax, ebx    ; eax = 9  | ebx = 9
+    mov ecx, 2      ; ecx = 2   
+    div ecx         ; 9 / 2 = 4
+    mov cx, ax    ; ecx = 4
+    
+    
+    ; EBX = 9 
+    ; ECX = 4
+    mov edi, 0
+    mov eax, 0
+    dec ebx
+    comprobarPalindromo:
+        mov al, [esi+edi] ; primero     | 0 1 2 3 
+        mov dl, [esi+ebx] ; último      | 8 7 6 5
+        cmp al, dl
+        jne no_palindromo
+        inc edi
+        dec ebx
+        loop comprobarPalindromo
+    mov eax, 1
+    jmp fin
 
+    no_palindromo:
+    mov eax, 0
+    jmp fin
+
+    fin:
+    pop edi
+    pop ebx
     pop esi
     pop ebp
     ret
