@@ -9,6 +9,17 @@ extern uint32_t GetBitField( uint32_t dato, uint8_t pos, uint8_t width );
 extern int IsPalindrome(char *str);
 extern uint8_t isPrime(uint32_t dato);
 extern uint32_t ModificarBit(uint32_t num, uint8_t pos, uint8_t op);
+void imprimir_binario(uint32_t n);
+extern uint32_t NotBit32b(uint32_t num, uint8_t pos);
+extern uint32_t XchgBits(uint32_t dato, uint8_t numbit1, uint8_t numbit2);
+extern int str_cnt_chr(const char *str, char c);
+
+void imprimir_binario(uint32_t n) {
+    for (int i = 7; i >= 0; i--) {
+        printf("%d", (n >> i) & 1);
+        if (i == 4) printf("_"); // separador visual cada 4 bits
+    }
+}
 
 int main() {
     uint32_t x = 0xFFFFFFFF;
@@ -50,6 +61,33 @@ int main() {
     int primo = isPrime(num_primo);
     printf("Función: uint8_t isPrime(uint32_t dato)\ndato: %d\nresultado: %d\n\n", num_primo, primo);
 
+    uint32_t numBit3 = 0b00001010; // 10 en decimal
+    uint8_t pos = 1;
+    printf("Original : %2u (0b", numBit3);
+    imprimir_binario(numBit3);
+    printf(")\n\n");
+    
+    // Prueba 1: Apagar bit 1 (op = 0) -> Debe dar 8 (0b0000_1000)
+    uint32_t r0 = ModificarBit(numBit3, pos, 0);
+    printf("op = 0 (Apagar pos %u)  -> %2u (0b", pos, r0);
+    imprimir_binario(r0);
+    printf(") | Esperado: 8\n");
+
+    // 1. NotBit32b
+    int dato = 15;
+    int numbit1 = 1;
+    int resultado1 = NotBit32b(dato, numbit1);
+    printf("Función: uint32_t NotBit32b(uint32_t dato, uint8_t numbit)\ndato: %d\nnumbit: %d\nresultado: %d\n\n", dato, numbit1, resultado1);
+
+    // 2. XchgBits
+    int num = 14, n1 = 0, n2 = 1;
+    int numres = XchgBits(num, n1, n2);
+    printf("Función: uint32_t XchgBits(uint32_t dato, uint8_t numbit1, uint8_t numbit2)\ndato: %d\nnumbit1: %d\nnumbit2: %d\nresultado: %d\n\n", num, n1, n2, numres);
+
+    char cadena[15] = "hola mundo";
+    char letra = 'o';
+    int cts = str_cnt_chr(cadena, letra);
+    printf("Función: int str_cnt_chr(char *str, char letra)\nstr: \"%s\"\nletra: '%c'\nresultado: %d\n\n", cadena, letra, cts);
 
     return 0;
 }

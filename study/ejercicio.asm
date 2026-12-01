@@ -6,8 +6,11 @@ section .text
     global GetBitField
     global IsPalindrome
     global isPrime
-
-    ; an imi na
+    global ModificarBit
+    global NotBit32b
+    global XchgBits
+    global str_cnt_chr
+    
 
 ClearBitRange:
     push ebp 
@@ -187,14 +190,12 @@ isPrime:
     mov ecx, 2
    
     mov edi, ecx   ; para ir sumando números 
-    
-    
      comprobarPrimo:
         mov edx, esi ; volver a cargar el num or 
         mov ebx, edi ; para multiplicar 
         imul ebx, ebx     ; n*n
         cmp edx, ebx    ; 11 - 4
-        jl si_primo.       ; si ya es menor
+        jl si_primo       ; si ya es menor
         
         mov eax, edx   ; 11
         mov edx, 0 ;limpiarlo 
@@ -217,6 +218,128 @@ isPrime:
     pop ebp
     ret
 
+ModificarBit:
+    push ebp
+    mov ebp, esp
+    mov edx, [ebp+8]
+    mov cl, [ebp+12]
+    mov eax, [ebp+16]
+
+    cmp eax, 2
+    je invertirBit
+    cmp eax, 1
+    je encenderBit
+    cmp eax, 0
+    je apagarBit
+
+    invertirBit:
+        ror edx, cl
+        xor edx, 1
+        rol edx, cl
+        jmp finBit
+    
+    encenderBit:
+        ror edx, cl
+        or edx, 1
+        rol edx, cl
+        jmp finBit
+    
+    apagarBit:
+        ror edx, cl
+        mov eax, 1 ; 0001
+        not eax    ; 1110
+        and edx, eax
+        rol edx, cl
+        jmp finBit
+
+    finBit:
+
+    mov eax, edx
+    pop ebp
+    ret
+
+NotBit32b:
+    push ebp
+    mov ebp, esp
+    mov eax, [ebp+8]    ; numero
+    mov cl, [ebp+12]   ; posicion
+
+    ror eax, cl
+    mov edx, 1
+    not edx
+    and eax, edx
+    rol eax, cl 
+
+    pop ebp
+    ret
+
+XchgBits:
+    push ebp
+    mov ebp, esp
+    push ebx
+    push esi
+    mov esi, [ebp+8]
+    mov al, [ebp+12]    ; pos 1
+    mov ah, [ebp+16]    ; pos 2
+
+    ;   NO MODIFICAR EAX - EDX
+    mov cl, al
+    mov edx, esi    ; copia del num
+    ror edx, cl     ; num de pos1
+    and edx, 1    ; solo se deja ese bit
+    mov bl, dl      ; ese bit se guarda en bl
+
+    mov edx, esi    ; copia
+    mov cl, ah      ; pos2
+    ror edx, cl     ; num pos2
+    and edx, 1
+    mov bh, dl
+
+
+    cmp bl, bh
+    je sin_cambios
+
+    mov cl, al
+    ror esi, cl ; pongo el bit de la primera posicion a la derecha
+    xor esi, 1 ; lo invierto
+    rol esi, cl
+
+    mov cl, ah
+    ror esi, cl ; pongo el bit de la segunda posicion a la derecha
+    xor esi, 1 ; lo invierto
+    rol esi, cl ; lo regreso  
+
+    sin_cambios:
+    mov eax, esi
+    pop esi
+    pop ebx
+    pop ebp
+    ret
+    
+str_cnt_chr:
+    push ebp
+    mov ebp, esp
+    push ebx
+    push esi
+    mov esi, [ebp+8] ; cadena
+    mov bl, [ebp+12] ; letra
+
+    mov ecx, 0
+    mov eax, 0
+    @@Do_whilee:
+        mov dl, [esi+ecx]
+        cmp dl, bl
+        jne no_letra
+        inc eax
+        no_letra:
+        inc ecx
+        cmp dl, 0
+        jne @@Do_whilee
+        
+    pop esi
+    pop ebx
+    pop ebp
+    ret
 ; sudo apt update
 ; sudo apt install gcc-multilib nasm -y
 ; cd study
