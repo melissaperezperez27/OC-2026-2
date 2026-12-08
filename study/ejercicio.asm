@@ -10,6 +10,10 @@ section .text
     global NotBit32b
     global XchgBits
     global str_cnt_chr
+    global shr_byte
+    global shr_4byte
+    global shr_multibyte
+
     
 
 ClearBitRange:
@@ -340,6 +344,109 @@ str_cnt_chr:
     pop ebx
     pop ebp
     ret
+
+
+
+
+shr_byte:
+	push ebp
+	mov ebp, esp
+	mov al, [ebp+8]
+	
+    test al, 0x80
+    jz positivo
+    shr al, 1
+    or al, 0x80
+    jmp fin_8bit
+
+    positivo:
+    shr al, 1
+	
+    fin_8bit:
+	mov esp, ebp
+	pop ebp
+	ret
+	
+shr_4byte:
+    push ebp   
+    mov ebp, esp
+    mov eax, [ebp+8]
+
+    test eax, 0x80000000
+    jz positivo2
+    shr eax, 1
+    or eax, 0x80000000
+    jmp fin_32bits
+
+
+    positivo2:
+        shr eax, 1
+
+    fin_32bits:
+    mov esp, ebp
+    pop ebp
+    ret
+
+shr_multibyte:
+    push ebp
+    mov ebp, esp
+
+    mov eax, [ebp+8]
+    mov cl, [ebp+12]
+
+    cmp cl, 1
+    je uno_byte
+    cmp cl, 2
+    je dos_byte
+    cmp cl, 4
+    je cuatro_byte
+
+    jmp fin_multibyte
+
+    uno_byte:
+        test al, 0x80
+        jz positivo_multibyte_uno
+        shr al, 1
+        or eax, 0xffffff80
+        jmp fin_multibyte
+
+    dos_byte:
+        test ax, 0x8000
+        jz positivo_multibyte_dos
+        shr ax, 1
+        or eax, 0xffff8000
+        jmp fin_multibyte
+
+    cuatro_byte:
+        test eax, 0x80000000
+        jz positivo_multibyte_cuatro
+        shr eax, 1
+        or eax, 0x80000000
+        jmp fin_multibyte
+
+    positivo_multibyte_uno:
+        shr al, 1
+        mov edx, 0xFFFFFF80
+        not edx
+        and eax, edx
+        jmp fin_multibyte
+    
+    positivo_multibyte_dos:
+        shr ax, 1
+        mov edx, 0xFFFF8000
+        not edx
+        and eax, edx
+        jmp fin_multibyte
+
+    positivo_multibyte_cuatro:
+        shr eax, 1
+        jmp fin_multibyte
+    
+    fin_multibyte:
+    mov esp, ebp
+    pop ebp
+    ret
+
 ; sudo apt update
 ; sudo apt install gcc-multilib nasm -y
 ; cd study

@@ -13,6 +13,12 @@ void imprimir_binario(uint32_t n);
 extern uint32_t NotBit32b(uint32_t num, uint8_t pos);
 extern uint32_t XchgBits(uint32_t dato, uint8_t numbit1, uint8_t numbit2);
 extern int str_cnt_chr(const char *str, char c);
+// HOOOOOOOOOOOY
+extern int8_t shr_byte(int8_t dato );
+extern int32_t shr_4byte(int32_t dato);
+extern int32_t shr_multibyte(int32_t dato, size_t tam_bytes);
+
+
 
 void imprimir_binario(uint32_t n) {
     for (int i = 7; i >= 0; i--) {
@@ -22,6 +28,8 @@ void imprimir_binario(uint32_t n) {
 }
 
 int main() {
+
+    /*
     uint32_t x = 0xFFFFFFFF;
     x = ClearBitRange(x, 4, 11); 
     printf("Resultado: 0x%08X\n", x);
@@ -88,6 +96,41 @@ int main() {
     char letra = 'o';
     int cts = str_cnt_chr(cadena, letra);
     printf("Función: int str_cnt_chr(char *str, char letra)\nstr: \"%s\"\nletra: '%c'\nresultado: %d\n\n", cadena, letra, cts);
+    */
 
+
+
+
+
+
+
+
+
+
+
+    int8_t ocho_bits_shr;
+    ocho_bits_shr = -126;
+    ocho_bits_shr = shr_byte(ocho_bits_shr);
+    printf("SHR 8 bits: %d\n", ocho_bits_shr); // Debe imprimir 9
+
+    int32_t td_bits_shr;
+    td_bits_shr = -126;
+    td_bits_shr = shr_4byte(td_bits_shr);
+    printf("SHR 32 bits: %d\n", td_bits_shr);
+
+    int8_t  a = -126;
+    int16_t b = -126;
+    int32_t c = -126;
+
+    int32_t r8  = shr_multibyte(a, sizeof(a)); // pasa dato y 1
+    int32_t r16 = shr_multibyte(b, sizeof(b)); // pasa dato y 2
+    int32_t r32 = shr_multibyte(c, sizeof(c)); // pasa dato y 4
+
+    printf("8 bits:  %d\n", r8);
+    printf("16 bits: %d\n", r16);
+    printf("32 bits: %d\n", r32);
+    return 0;
+
+    
     return 0;
 }
