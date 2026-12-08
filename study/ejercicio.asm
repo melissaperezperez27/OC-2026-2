@@ -13,7 +13,7 @@ section .text
     global shr_byte
     global shr_4byte
     global shr_multibyte
-
+    global ror_multibyte
     
 
 ClearBitRange:
@@ -443,6 +443,35 @@ shr_multibyte:
         jmp fin_multibyte
     
     fin_multibyte:
+    mov esp, ebp
+    pop ebp
+    ret
+
+ror_multibyte:
+    push ebp
+    mov ebp, esp  
+    push ebx
+
+    mov eax, [ebp+8] ; numero
+    mov cl, [ebp+12] ; n rotaciones
+    mov ebx, eax
+
+    
+    ciclo_ror_uno:
+        mov dl, 0x01
+        and bl, dl
+        cmp bl, 1
+        je uno_r8
+        shr al, 1
+        jmp sig
+        uno_r8:
+        shr al, 1
+        or al, 0x80
+        sig:
+        mov bl, al
+        loop ciclo_ror_uno
+
+    pop ebx
     mov esp, ebp
     pop ebp
     ret
