@@ -17,14 +17,23 @@ void print_bin64(const char *etiqueta, uint64_t val) {
 
 int main() {
     // extern uint64_t ror64_val(uint64_t dato, uint8_t n);
+    
+    /*
     uint64_t num_ror64 = 0x8000000300000005ULL;
     uint8_t n = 2;
     uint64_t res_ror64 = ror64_val(num_ror64, n);
     print_bin64("Original:", num_ror64);
     print_bin64("Rotado:",   res_ror64);
-    print_bin64("Esperado:", 0x60000000C0000001ULL);
+    print_bin64("Esperado:", 0x60000000C0000001ULL); 
+    */
 
     // void ror64_ptr(uint64_t *dato, uint8_t n);
+    uint64_t num_ror64_ptr = 0x8000000300000005ULL;
+    uint8_t n_ror_ptr = 2;
+    print_bin64("Original:", num_ror64_ptr);
 
+    ror64_ptr(&num_ror64_ptr, n_ror_ptr);
+    print_bin64("Rotado:",   num_ror64_ptr);
+    print_bin64("Esperado:", 0x60000000C0000001ULL);
     return 0;
 }

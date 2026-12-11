@@ -44,13 +44,30 @@ ror64_ptr:
     push ebp
     mov ebp, esp
     mov eax, [ebp+8]
-    mov cl, [ebp+8]
+    mov cl, [ebp+12]
 
     rotaciones_ror_ptr:
         mov edx, 0
         shr dword [eax], 1
-        jm
+        jnc sig_ror_ptr
+        mov dh, 1
 
+        sig_ror_ptr:
+            shr dword [eax+4], 1
+            jnc mover_ror_ptr
+            mov dl, 1
+        
+        mover_ror_ptr:
+            cmp dh, 1
+            jne sig_mover_ror_ptr
+            or dword [eax+4], 0x80000000
+
+        sig_mover_ror_ptr:
+            cmp dl, 1
+            jne fin_ror_ptr
+            or dword [eax], 0x80000000
+
+        fin_ror_ptr:
         loop rotaciones_ror_ptr
 
     mov esp, ebp
