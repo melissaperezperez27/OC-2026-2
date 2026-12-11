@@ -1,28 +1,61 @@
 section .text
     global ror64_val
+    global ror64_ptr
 
 ror64_val:
     push ebp
-    push ebx
-    push esi
     mov ebp, esp
     mov eax, [ebp+8] ; parte baja
     mov edx, [ebp+12] ; parte alta
     mov cl, [ebp+16] ; n
+    push ebx
 
-    rotaciones:
-        
+    rotaciones_ror:
+        mov ebx, 0
+        shr eax, 1
+        jnc sig_ror
+        mov bh, 1
+    
+        sig_ror:
+            shr edx, 1
+            jnc mover_ror
+            mov bl, 1
+
+        mover_ror:
+            cmp bh, 1
+            jne mover_sig
+            or edx, 0x80000000
+
+        mover_sig:
+            cmp bl, 1
+            jne fin_ror
+            or eax, 0x80000000
+
+        fin_ror:
+        loop rotaciones_ror
+
+    pop ebx
+    mov esp, ebp
+    pop ebp
+    ret
 
 
-        pop ecx
-        loop rotaciones
+ror64_ptr:
+    push ebp
+    mov ebp, esp
+    mov eax, [ebp+8]
+    mov cl, [ebp+8]
 
+    rotaciones_ror_ptr:
+        mov edx, 0
+        shr dword [eax], 1
+        jm
+
+        loop rotaciones_ror_ptr
 
     mov esp, ebp
-    push esi
-    pop ebx
     pop ebp
-
+    ret
 
 ; sudo apt update
 ; sudo apt install gcc-multilib nasm -y
@@ -30,4 +63,4 @@ ror64_val:
 ; nasm -f elf32 ensam.asm -o ensam.o
 ; gcc -m32 -c ejercicio.c -o ejercicio.o
 ; gcc -m32 ejercicio.o ensam.o -o ejercicio
-; ./ej
+; ./ejercicio
