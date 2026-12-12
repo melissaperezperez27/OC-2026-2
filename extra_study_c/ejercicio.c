@@ -6,8 +6,9 @@ extern void ror64_ptr(uint64_t *dato, uint8_t n);
 extern uint32_t swap_endian32(uint32_t x);
 extern void print_bin64(uint64_t val);
 extern void print_hex64(uint64_t val);
+extern void cifrar_xor(const char *pass, const char *mask, char *res);
 
-void print_bin64(const char *etiqueta, uint64_t val) {
+/*void print_bin64(const char *etiqueta, uint64_t val) {
     printf("%-10s ", etiqueta);
     for (int i = 63; i >= 0; i--) {
         printf("%llu", (val >> i) & 1ULL);
@@ -16,6 +17,8 @@ void print_bin64(const char *etiqueta, uint64_t val) {
     }
     printf("\n");
 }
+
+*/
 
 int main() {
     // extern uint64_t ror64_val(uint64_t dato, uint8_t n);
@@ -54,6 +57,27 @@ int main() {
     printf("Esperado:  0x78563412\n");
     */
 
+
+
+    /*
+    // extern void print_bin64(uint64_t val);
+    // extern void print_hex64(uint64_t val);
+    uint64_t num = 0x1A2B3C4D5E6F7890ULL;
+
+    printf("HEX: ");
+    fflush(stdout);      // Obliga a C a imprimir "HEX: " antes de entrar a ASM
+    print_hex64(num);
+    printf("\n");
+
+    printf("BIN: ");
+    fflush(stdout);      
+    print_bin64(num);
+    printf("\n");
+    */
+    
+
+
+    // extern void cifrar_xor(const char *pass, const char *mask, char *res);
 
 
     return 0;

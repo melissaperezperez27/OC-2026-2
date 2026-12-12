@@ -4,6 +4,8 @@ section .text
     global swap_endian32
     global print_bin64
     global print_hex64
+    global cifrar_xor
+
 
     global my_putchar
 
@@ -106,6 +108,106 @@ swap_endian32:
     mov esp, ebp
     pop ebp
     ret
+
+print_bin64:
+    push ebp
+    mov ebp, esp
+    push ebx
+    mov ebx, [ebp+8]    ; baja
+    mov edx, [ebp+12]   ; alta
+
+    mov ecx, 8
+    separador_alta_bin64:
+        push ecx
+        mov ecx, 4
+        parte_alta_bin64:
+            shl edx, 1
+            jc uno_alta
+            mov al, '0'
+            jmp imprimir_alta_bin64
+            uno_alta:
+                mov al, '1'
+            imprimir_alta_bin64:
+            call my_putchar
+            loop parte_alta_bin64
+        pop ecx
+        mov al, '-'
+        call my_putchar
+        loop separador_alta_bin64
+
+    mov ecx, 8
+    separador_baja_bin64:
+        push ecx
+        mov ecx, 4
+        parte_baja_bin64:
+            shl ebx, 1
+            jc uno_baja
+            mov al, '0'
+            jmp imprimir_baja_bin64
+            uno_baja:
+                mov al, '1'
+            imprimir_baja_bin64:
+                call my_putchar
+            loop parte_baja_bin64
+        pop ecx
+        cmp ecx, 1
+        je sin_separador
+        mov al, '-'
+        call my_putchar
+        sin_separador:
+        loop separador_baja_bin64
+        
+    pop ebx
+    mov esp, ebp
+    pop ebp
+    ret
+
+
+print_hex64:
+    push ebp
+    mov ebp, esp
+    push ebx
+    mov ebx, [ebp+8]     ; baja
+    mov edx, [ebp+12]    ; alta
+
+    
+    mov ecx, 8
+    parte_alta_hex64:
+        rol edx, 4
+        mov al, dl
+        and al, 0x0F
+        cmp al, 10
+        jae letra_alta_hex64
+        add al, '0'
+        jmp imprimir_alta_hex64
+        letra_alta_hex64:
+            add al, 55
+        imprimir_alta_hex64:
+            call my_putchar
+        loop parte_alta_hex64
+
+    mov ecx, 8
+    parte_baja_hex64:
+        rol ebx, 4
+        mov al, bl
+        and al, 0x0F
+        cmp al, 10
+        jae letra_baja_hex64
+        add al, '0'
+        jmp imprimir_baja_hex64
+        letra_baja_hex64:
+            add al, 55
+        imprimir_baja_hex64:
+            call my_putchar
+        loop parte_baja_hex64
+
+    pop ebx
+    mov esp, ebp
+    pop ebp
+    ret
+
+cifrar_xor:
+    
 
 ; sudo apt update
 ; sudo apt install gcc-multilib nasm -y
