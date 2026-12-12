@@ -1,6 +1,24 @@
 section .text
     global ror64_val
     global ror64_ptr
+    global swap_endian32
+    global print_bin64
+    global print_hex64
+
+    global my_putchar
+
+
+my_putchar:
+    pushad                  ; salvar todos los registros
+    push eax                ; salvar EAX -- meter el caracter a la pila
+    mov eax,4               ; seleccionar el tipo llamada al sistema
+    mov ebx,1               ;  seleccionar la salida a pantalla 
+    mov ecx,esp             ; ECX debe apuntar a la cadena
+    mov edx,1               ; EDX debe tener la longitud de la cadena
+    int 80h                 ; llamar al sistema 
+    pop eax                 ; recuperar EXA 
+    popad                   ; recuperar todos los registros
+    ret
 
 ror64_val:
     push ebp
@@ -70,6 +88,21 @@ ror64_ptr:
         fin_ror_ptr:
         loop rotaciones_ror_ptr
 
+    mov esp, ebp
+    pop ebp
+    ret
+
+
+swap_endian32:
+    push ebp
+    mov ebp, esp
+    mov edx, [ebp+8]
+    mov ecx, 4
+    swap_endian:        
+        shl eax, 8                  
+        or al, dl 
+        shr edx, 8            
+        loop swap_endian
     mov esp, ebp
     pop ebp
     ret

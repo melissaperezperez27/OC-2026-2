@@ -3,7 +3,9 @@
 
 extern uint64_t ror64_val(uint64_t dato, uint8_t n);
 extern void ror64_ptr(uint64_t *dato, uint8_t n);
-
+extern uint32_t swap_endian32(uint32_t x);
+extern void print_bin64(uint64_t val);
+extern void print_hex64(uint64_t val);
 
 void print_bin64(const char *etiqueta, uint64_t val) {
     printf("%-10s ", etiqueta);
@@ -17,7 +19,7 @@ void print_bin64(const char *etiqueta, uint64_t val) {
 
 int main() {
     // extern uint64_t ror64_val(uint64_t dato, uint8_t n);
-    
+
     /*
     uint64_t num_ror64 = 0x8000000300000005ULL;
     uint8_t n = 2;
@@ -27,7 +29,10 @@ int main() {
     print_bin64("Esperado:", 0x60000000C0000001ULL); 
     */
 
+
+
     // void ror64_ptr(uint64_t *dato, uint8_t n);
+    /*
     uint64_t num_ror64_ptr = 0x8000000300000005ULL;
     uint8_t n_ror_ptr = 2;
     print_bin64("Original:", num_ror64_ptr);
@@ -35,5 +40,21 @@ int main() {
     ror64_ptr(&num_ror64_ptr, n_ror_ptr);
     print_bin64("Rotado:",   num_ror64_ptr);
     print_bin64("Esperado:", 0x60000000C0000001ULL);
+    */
+
+
+
+    // extern uint32_t swap_endian32(uint32_t x);
+    /*
+    uint32_t original = 0x12345678;
+    uint32_t invertido = swap_endian32(original);
+
+    printf("Original:  0x%08X\n", original);
+    printf("Invertido: 0x%08X\n", invertido);
+    printf("Esperado:  0x78563412\n");
+    */
+
+
+
     return 0;
 }
