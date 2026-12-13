@@ -207,7 +207,45 @@ print_hex64:
     ret
 
 cifrar_xor:
+    push ebp 
+    mov ebp, esp
+    push esi
+    push edi
+    push ebx
+    mov esi, [ebp+8]    ; original
+    mov edi, [ebp+12]   ; mascara
+    mov eax, [ebp+16]   ; resultado
+
+    mov bl, [esi]
+    mov bh, [edi]
+    mov ecx, 0
+    mov edx, 0
+    @@While: cmp bl, 0
+        je @@End_While
+        cmp bh, 0
+        jne seguir
+        mov edx, 0
+        mov bh, [edi, edx]
+        seguir:
     
+        xor bl, bh
+        mov [eax+ecx], bl
+        inc ecx
+        inc edx
+        mov bl, [esi+ecx]
+        mov bh, [edi+edx]
+
+        jmp @@While
+    @@End_While:
+    mov byte [eax+ecx], 0
+    
+    pop ebx
+    pop edi
+    pop esi
+    mov esp, ebp
+    pop ebp
+    ret
+
 
 ; sudo apt update
 ; sudo apt install gcc-multilib nasm -y

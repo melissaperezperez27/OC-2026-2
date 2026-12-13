@@ -78,7 +78,18 @@ int main() {
 
 
     // extern void cifrar_xor(const char *pass, const char *mask, char *res);
+    char contrasena[] = "CONTRASENA";
+    char mascara[] = "MASCARA";
+    char cifrado[64] = {0};
+    char descifrado[64] = {0};
 
+    cifrar_xor(contrasena, mascara, cifrado);
+    printf("Original  : %s\n", contrasena);
+    printf("Mascara   : %s\n", mascara);
+    printf("Cifrado   : %s\n", cifrado);
+
+    cifrar_xor(cifrado, mascara, descifrado);
+    printf("Descifrado: %s\n", descifrado);
 
     return 0;
 }
