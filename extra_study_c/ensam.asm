@@ -5,7 +5,8 @@ section .text
     global print_bin64
     global print_hex64
     global cifrar_xor
-
+    global fast_mul2n_ptr
+    global fast_div2n_ptr
 
     global my_putchar
 
@@ -246,6 +247,35 @@ cifrar_xor:
     pop ebp
     ret
 
+
+fast_mul2n_ptr:
+    push ebp
+    mov ebp, esp
+    mov eax, [ebp+8]
+    mov cl, [ebp+12]
+    cmp cl, 0
+    je sin_fast_mul2n
+    shl dword [eax], cl
+    sin_fast_mul2n:
+    mov esp, ebp
+    pop ebp
+    ret
+
+fast_div2n_ptr:
+    push ebp
+    mov ebp, esp
+    mov eax, [ebp+8]
+    mov cl, [ebp+12]
+
+    cmp cl, 0
+    je sin_fast_div2n
+
+    shr dword [eax], cl
+
+    sin_fast_div2n:
+    mov esp, ebp
+    pop ebp
+    ret
 
 ; sudo apt update
 ; sudo apt install gcc-multilib nasm -y

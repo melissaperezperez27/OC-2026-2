@@ -7,6 +7,9 @@ extern uint32_t swap_endian32(uint32_t x);
 extern void print_bin64(uint64_t val);
 extern void print_hex64(uint64_t val);
 extern void cifrar_xor(const char *pass, const char *mask, char *res);
+extern void fast_mul2n_ptr(uint32_t *num, uint8_t n);
+extern void fast_div2n_ptr(uint32_t *num, uint8_t n);
+
 
 /*void print_bin64(const char *etiqueta, uint64_t val) {
     printf("%-10s ", etiqueta);
@@ -78,6 +81,7 @@ int main() {
 
 
     // extern void cifrar_xor(const char *pass, const char *mask, char *res);
+    /*
     char contrasena[] = "CONTRASENA";
     char mascara[] = "MASCARA";
     char cifrado[64] = {0};
@@ -90,6 +94,26 @@ int main() {
 
     cifrar_xor(cifrado, mascara, descifrado);
     printf("Descifrado: %s\n", descifrado);
+    */
+
+
+
+    // extern void fast_mul2n_ptr(uint32_t *num, uint8_t n);
+    // extern void fast_div2n_ptr(uint32_t *num, uint8_t n);
+
+    uint32_t valor = 10;
+    uint8_t n = 3; // 2^3 = 8
+
+    printf("Valor inicial : %u\n", valor);
+
+    fast_mul2n_ptr(&valor, n);
+    printf("Despues de * 2^%u : %u (esperado: 80)\n", n, valor);
+
+
+    n = 2;
+    fast_div2n_ptr(&valor, n);
+    printf("Despues de / 2^%u : %u (esperado: 20)\n", n, valor);
+
 
     return 0;
 }
