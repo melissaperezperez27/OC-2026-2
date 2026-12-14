@@ -1,7 +1,7 @@
 #include <stdio.h>
 #include <stdint.h>
 
-extern uint32_t validar_password(const char *pass, uint8_t mascara_req);
+extern uint32_t procesar_muestras16(uint16_t *arr, uint32_t len);
 
 int main() {
     /// --- Ejercicio 10: uint16_t[] (Arreglo de 16 bits) ---

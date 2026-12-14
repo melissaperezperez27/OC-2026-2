@@ -20,29 +20,34 @@ procesar_muestras16:
     push ebp  
     mov ebp, esp
     push esi
+    push ebx
     mov esi, [ebp+8]    ; arr
-    mov cl, [ebp+12]    ; len 
+    mov ecx, [ebp+12]    ; len 
 
-    and ecx, 0x000000FF
-    cmp cl, 0
+    mov eax, 0
+    mov ebx, 0
+    cmp ecx, 0
     je terminar
-
-    mov dx, [esi+ecx*2]
-
+    
     procesar:
-        test dx, 1
-        jnz par
+        mov edx, [esi+ebx*2]
+        test edx, 1
+        jz par
         ; impar
-
-        
+        lea edx, [edx+edx*4]
+        inc eax
+        jmp realizado
         par:
-        
+        shr dx, 2
+        realizado:
+        mov [esi+ebx*2], dx
+        inc ebx
         loop procesar
-
     terminar:
 
+    pop ebx
     pop esi
-    pop esp, ebp  
+    mov esp, ebp  
     pop ebp 
     ret
 
