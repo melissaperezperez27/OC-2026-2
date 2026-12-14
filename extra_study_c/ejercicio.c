@@ -1,20 +1,21 @@
 #include <stdio.h>
 #include <stdint.h>
 
-extern uint32_t procesar_muestras16(uint16_t *arr, uint32_t len);
+extern uint64_t sumar_filtrados64(const uint64_t *arr, uint32_t len, uint32_t mascara_baja);
 
 int main() {
-    /// --- Ejercicio 10: uint16_t[] (Arreglo de 16 bits) ---
-    // Impares (*5): 3->15, 7->35, 9->45 (total impares = 3)
-    // Pares (/4):   8->2,  16->4
-    uint16_t muestras[] = {3, 8, 7, 16, 9};
-    uint32_t len16 = 5;
-    uint32_t impares = procesar_muestras16(muestras, len16);
-    printf("10. Procesar muestras16 -> Impares: %u (esperado: 3)\n", impares);
-    printf("    Arreglo resultante: [ ");
-    for (uint32_t i = 0; i < len16; i++) {
-        printf("%u ", muestras[i]);
-    }
-    printf("] (esperado: [ 15 2 35 4 45 ])\n\n");
+    // --- Ejercicio 12: const uint64_t[] (Arreglo de 64 bits) ---
+    // Filtra los que tienen los bits 0x03 encendidos en su parte baja:
+    // Elemento 0: baja 0x00000003 (cumple) -> suma
+    // Elemento 1: baja 0x00000001 (no cumple) -> ignora
+    // Elemento 2: baja 0x00000007 (cumple) -> suma
+    // Suma esperada: 0x0000000100000003 + 0x0000000200000007 = 0x000000030000000A
+    uint64_t datos64[] = {
+        0x0000000100000003ULL,
+        0x0000000500000001ULL,
+        0x0000000200000007ULL
+    };
+    uint64_t suma64 = sumar_filtrados64(datos64, 3, 0x00000003);
+    printf("12. Sumar filtrados64 -> Total: 0x%016llX (esperado: 0x000000030000000A)\n", suma64);
     return 0;
 }

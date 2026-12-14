@@ -1,5 +1,5 @@
 section .text
-    global procesar_muestras16
+    global sumar_filtrados64
     global my_putchar
 
 
@@ -16,39 +16,43 @@ my_putchar:
     ret
 
 
-procesar_muestras16:
-    push ebp  
+sumar_filtrados64:
+    push ebp
     mov ebp, esp
     push esi
+    push edi
     push ebx
-    mov esi, [ebp+8]    ; arr
-    mov ecx, [ebp+12]    ; len 
+    mov ebx, [ebp+8] ; arr
+    mov ecx, [ebp+12]   ; elementos
+    mov edi, [ebp+16]   ; mascara
 
-    mov eax, 0
-    mov ebx, 0
+    mov eax, 0  ; baja
+    mov edx, 0  ; alta
+
+    mov esi, 0
     cmp ecx, 0
     je terminar
-    
-    procesar:
-        mov edx, [esi+ebx*2]
-        test edx, 1
-        jz par
-        ; impar
-        lea edx, [edx+edx*4]
-        inc eax
-        jmp realizado
-        par:
-        shr dx, 2
-        realizado:
-        mov [esi+ebx*2], dx
-        inc ebx
-        loop procesar
-    terminar:
 
+
+    elementos:
+        push ecx
+        mov ecx, [ebx+esi*8] ; parte baja
+        and ecx, edi
+        cmp ecx, edi
+        jne siguiente
+        add eax, [ebx+esi*8] ; sumar la parte baja
+        adc edx, [ebx+4 + esi*8] ; sumar la parte alta
+        siguiente:
+            pop ecx
+            inc esi
+        loop elementos
+
+    terminar:
     pop ebx
+    pop edi
     pop esi
-    mov esp, ebp  
-    pop ebp 
+    mov esp, ebp
+    pop ebp
     ret
 
 ; sudo apt update
