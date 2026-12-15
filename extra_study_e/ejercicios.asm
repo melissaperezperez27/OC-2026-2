@@ -14,8 +14,8 @@ section .text
     global compactarYCalcularFirma
 
 section .bss
-    N equ 5
-    arreglo resd 5
+    N equ 3
+    arreglo resd 3
 
 section .data
 
@@ -31,6 +31,20 @@ _start:
     mov ebx, arreglo
     mov ecx, N
     call desplegarArreglo32
+
+    mov ebx, arreglo
+    mov ecx, N
+    call ordenarAscendente32
+
+    mov eax, 10
+    call putchar
+
+    mov ebx, arreglo
+    mov ecx, N
+    call desplegarArreglo32
+
+    mov eax, 10
+    call putchar
 
     
 
@@ -126,10 +140,9 @@ ordenarAscendente32:
     push esi
     push edi
     
-    
     mov edx, ecx         ; copia de N
-  
     mov edi, 0
+    
     ordenar:
         mov eax, [ebx+esi*4] ; elemento 0
         push ecx
