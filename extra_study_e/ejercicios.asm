@@ -194,8 +194,12 @@ ordenarDescendente16:
     ordenar:
         push ecx
         mov ecx, edx
-        vueltas
-        mov eax, []
+        vueltas:
+            mov ax, [ebx+esi*2]
+            mov dx, [ebx+(esi+1)*2]
+            cmp ax, dx
+            
+            loop vueltas
         pop ecx
         loop ordenar
 
