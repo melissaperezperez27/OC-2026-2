@@ -32,25 +32,9 @@ _start:
     mov ecx, N
     call desplegarArreglo32
 
-    mov ebx, arreglo
-    mov ecx, N
-    call ordenarAscendente32
+    
 
-    mov eax, 10
-    call putchar
-
-    mov ebx, arreglo
-    mov ecx, N
-    call desplegarArreglo32
-
-    mov eax, 10
-    call putchar
-
-    mov ebx, arreglo
-    mov ecx, N
-    call compactarYCalcularFirma
-
-
+    
     mov eax, 1
     mov ebx, 0
     int 0x80
@@ -61,6 +45,7 @@ capturarArreglo32:
     push ebx
     push ecx
     push esi
+    mov esi, 0
     capturar:
         push ecx
         mov ecx, 8     
@@ -95,8 +80,8 @@ capturarArreglo32:
                 sub al, 87
 
             correcto:
-                shr edx, 4
-                mov dl, al
+                shl edx, 4
+                or dl, al
             loop elemento
         mov [ebx+esi*4], edx
         inc esi
@@ -152,9 +137,9 @@ ordenarAscendente32:
         mov ecx, edx 
         numero:
             cmp dword [ebx+esi*4], eax
-            jae siguiente
+            jae siguiente1
             mov eax, [ebx+esi*4]
-            siguiente:
+            siguiente1:
                 inc esi
             loop numero
         mov [ebx+edi*4], eax
@@ -172,20 +157,49 @@ compactarYCalcularFirma:
     push ebx
     push ecx
     push esi
+    push edi
     mov esi, 0
-
+    mov edx, ecx
     verificar:
         test dword [ebx+esi*4], 0x80000000
         jz siguiente
         mov dword [ebx+esi*4], 0x00000000
         
-        mov dword [ebx+esi+1*4]
         jmp fin
         siguiente:
-            inc esi
+            push ecx
+            mov ecx, edx
+            mov edi, 0
+            buscar:
+                cmp dword [ebx+edi*4], 0x00000000
+                jne buscar_siguiente
+                jmp encontrado
+                buscar_siguiente:
+                inc edi
+                loop buscar
+            pop ecx
+            jmp fin
+            encontrado:
+                mov eax, [ebx+esi*4]
+                mov [ebx+edi*4], eax
         fin:
+            inc esi
         loop verificar
 
+    mov ecx, edx
+    mov edx, 0xFFFFFFFF
+    mov esi, 0
+    mov eax, 0
+    calcularFirma:
+        cmp dword [ebx+esi*4], 0x00000000
+        je no_firma
+        ror edx, 3
+        xor edx, dword [ebx+esi*4]
+        inc eax
+        no_firma:
+            inc esi
+        loop calcularFirma
+    pop edi
     pop esi
     pop ecx
     pop ebx
