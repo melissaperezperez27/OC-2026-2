@@ -47,7 +47,20 @@ _start:
     call putchar
 
     
+    mov ebx, arreglo
+    mov ecx, N
+    call compactarYCalcularFirma
 
+    call pHex_dw
+    mov eax, edx
+    call pHex_dw
+
+    mov eax, 10
+    call putchar
+
+    mov ebx, arreglo
+    mov ecx, N
+    call desplegarArreglo32
     
     mov eax, 1
     mov ebx, 0
@@ -139,27 +152,30 @@ ordenarAscendente32:
     push ecx
     push esi
     push edi
-    
     mov edx, ecx         ; copia de N
-    mov edi, 0
     
+    dec edx
     ordenar:
-        mov eax, [ebx+esi*4] ; elemento 0
         push ecx
+        mov ecx, edx
         mov esi, 0
-        mov ecx, edx 
-        numero:
-            cmp dword [ebx+esi*4], eax
-            jae siguiente1
+        recorrer:
             mov eax, [ebx+esi*4]
-            siguiente1:
+            mov edi, [ebx+(esi+1)*4]
+
+            cmp eax, edi
+            jb siguiente2
+
+            mov [ebx+esi*4], edi
+            mov [ebx+(esi+1)*4], eax
+
+            siguiente2:
                 inc esi
-            loop numero
-        mov [ebx+edi*4], eax
-        inc edi
+            loop recorrer
+
+  
         pop ecx
         loop ordenar
-
     pop edi
     pop esi
     pop ecx
