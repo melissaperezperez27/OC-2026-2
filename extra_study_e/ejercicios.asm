@@ -5,25 +5,33 @@ section .text
     extern getche
     extern puts
     extern pHex_b
+    extern pHex_dw
     extern putchar
 
-    global capturarHex32
+    global capturarArreglo32
+    global desplegarArreglo32
+    global ordenarAscendente32
+    global compactarYCalcularFirma
 
 section .bss
-    N equ 4
-    arreglo resd 4
+    N equ 5
+    arreglo resd 5
 
 section .data
-    
-    
 
 _start:
+    
     mov ebx, arreglo
     mov ecx, N
-    call capturarHex32
-    
+    call capturarArreglo32
+
     mov eax, 10
     call putchar
+
+    mov ebx, arreglo
+    mov ecx, N
+    call desplegarArreglo32
+
 
 
     mov eax, 1
@@ -31,44 +39,77 @@ _start:
     int 0x80
 
 
-capturarHex32:
+
+capturarArreglo32:
     push ebx
     push ecx
     push esi
-    mov edx, 0
-    mov esi, 0
     capturar:
-        push ebx
         push ecx
-        push edx
-        call getche
-        pop edx 
+        mov ecx, 8     
+        mov edx, 0   
+        elemento:
+            push ebx
+            push ecx
+            call getche
+            pop ecx
+            pop ebx
+
+            cmp al, '0'
+            jb elemento
+            cmp al, '9'
+            ja mayusculas
+            sub al, '0'
+            jmp correcto
+
+            mayusculas:
+                cmp al, 'A'
+                jb elemento
+                cmp al, 'F'
+                ja minusculas
+                sub al, 55
+                jmp correcto
+
+            minusculas:
+                cmp al, 'a'
+                jb elemento
+                cmp al, 'f'
+                ja elemento
+                sub al, 87
+
+            correcto:
+                shr edx, 4
+                mov dl, al
+            loop elemento
+        mov [ebx+esi*4], edx
+        inc esi
         pop ecx
-        pop ebx
-
-        cmp al, '0'
-        jb capturar
-        cmp al, '9'
-        jbe correcto
-        
-        cmp al, 'A'
-        jb capturar
-        cmp al, 'Z'
-        jbe correcto
-
-        cmp al, 'a'
-        jb capturar
-        cmp al, 'z'
-        ja capturar
-
-        , 
-
         loop capturar
     pop esi
     pop ecx
     pop ebx
     ret
 
+desplegarArreglo32:
+    push ebx
+    push ecx
+    mov eax, '['
+    call putchar
+    desplegar:
+        
+
+        loop desplegar
+    mov eax, ']'
+    call putchar
+    pop ecx
+    pop ebx
+    ret
+
+ordenarAscendente32:
+    ret
+
+compactarYCalcularFirma:
+    ret
 ; sudo apt-get update
 ; sudo apt-get install nasm
 ; cd extra_study_e
