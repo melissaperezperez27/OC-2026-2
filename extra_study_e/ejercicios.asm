@@ -13,6 +13,7 @@ section .text
     global desplegarArregloHex16
     global contarBitsEncendidos
     global filtrarParidadYRotar16
+    global ordenarDescendente16
 
 section .bss
     N equ 5
@@ -47,9 +48,17 @@ _start:
 
     mov ebx, binarios
     mov ecx, N
-    
     call filtrarParidadYRotar16
 
+    push eax
+    mov ecx, eax
+    mov ebx, binarios
+    call desplegarArregloHex16
+
+    pop ecx
+    mov ebx, binarios
+    call ordenarDescendente16
+    
 
 
     mov eax, 1
@@ -157,18 +166,43 @@ filtrarParidadYRotar16:
         push ecx
         mov ax, [ebx+esi*2]
         call contarBitsEncendidos
-        
-
+        test ecx, 0x00000001
+        jnz impar
+        ; par
+        ror ax, 8
+        xor ax, 0x000F
+        mov [ebx+edi*2], ax
+        inc edi
+        impar:
+        inc esi
         pop ecx
         loop filtrar
 
+    mov eax, edi
     pop edi
     pop esi
     pop ecx
     pop ebx
     ret
 
+ordenarDescendente16:
+    push ebx
+    push ecx
+    push esi
+    mov edx, ecx
+    dec edx
+    ordenar:
+        push ecx
+        mov ecx, edx
+        vueltas
+        mov eax, []
+        pop ecx
+        loop ordenar
 
+    pop esi
+    pop ecx
+    pop ebx
+    ret
 ; sudo apt-get update
 ; sudo apt-get install nasm
 ; cd extra_study_e
