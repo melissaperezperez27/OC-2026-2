@@ -16,8 +16,9 @@ section .text
     global ordenarDescendente16
 
 section .bss
-    N equ 5
-    binarios resw 5
+    N equ 3
+    binarios resw 3
+    
 
 section .data
 
@@ -37,28 +38,36 @@ _start:
     mov eax, 10
     call putchar
 
-    mov eax, 0
-    mov ax, [binarios+2]
-    call contarBitsEncendidos
-    mov eax, ecx
-    call putchar
+    ;mov eax, 0
+    ;mov ax, [binarios+2]
+    ;call contarBitsEncendidos
+    ;mov eax, ecx
+    ;call putchar
 
-    mov eax, 10
-    call putchar
 
     mov ebx, binarios
     mov ecx, N
     call filtrarParidadYRotar16
-
     push eax
-    mov ecx, eax
+    ca
+
+
     mov ebx, binarios
     call desplegarArregloHex16
 
     pop ecx
     mov ebx, binarios
+    push ecx
     call ordenarDescendente16
-    
+
+    mov eax, 10
+    call putchar
+
+    pop ecx
+    mov ebx, binarios
+    call desplegarArregloHex16
+
+
 
 
     mov eax, 1
@@ -128,7 +137,8 @@ desplegarArregloHex16:
         cmp ecx, 1
         je sin_espacio
         mov al, ' '
-        sin sin_espacio:
+        call putchar
+        sin_espacio:
         inc esi
         loop desplegar
 
@@ -144,8 +154,9 @@ contarBitsEncendidos:
     mov ecx, 16
     mov edx, 0
     contar:
-        shr ax, 1
-        jnc avanzar
+        ror ax, 1
+        test ax, 0x0001
+        jz avanzar
         inc edx
         avanzar:
     loop contar
@@ -165,8 +176,10 @@ filtrarParidadYRotar16:
     filtrar:
         push ecx
         mov ax, [ebx+esi*2]
+        push ecx
         call contarBitsEncendidos
         test ecx, 0x00000001
+        pop ecx
         jnz impar
         ; par
         ror ax, 8
@@ -197,8 +210,12 @@ ordenarDescendente16:
         vueltas:
             mov ax, [ebx+esi*2]
             mov dx, [ebx+(esi+1)*2]
-            cmp ax, dx
-            
+            cmp dx, ax
+            jb siguiente
+            mov [ebx+esi*2], dx
+            mov [ebx+(esi+1)*2], ax
+            siguiente:
+            inc esi
             loop vueltas
         pop ecx
         loop ordenar
