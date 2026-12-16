@@ -49,27 +49,27 @@ _start:
     mov ecx, N
     call filtrarParidadYRotar16
     push eax
-    ca
+    call pHex_w
 
-
+    pop ecx
+    cmp ecx, 0
+    je salir
     mov ebx, binarios
     call desplegarArregloHex16
 
-    pop ecx
+    
     mov ebx, binarios
-    push ecx
     call ordenarDescendente16
 
     mov eax, 10
     call putchar
 
-    pop ecx
     mov ebx, binarios
     call desplegarArregloHex16
 
 
 
-
+    salir:
     mov eax, 1
     mov ebx, 0
     int 0x80
@@ -202,11 +202,15 @@ ordenarDescendente16:
     push ebx
     push ecx
     push esi
-    mov edx, ecx
-    dec edx
+    push edi
+    mov edi, ecx
+    cmp ecx, 1
+    je fin
+    dec edi
     ordenar:
         push ecx
-        mov ecx, edx
+        mov ecx, edi
+        mov esi, 0
         vueltas:
             mov ax, [ebx+esi*2]
             mov dx, [ebx+(esi+1)*2]
@@ -219,7 +223,8 @@ ordenarDescendente16:
             loop vueltas
         pop ecx
         loop ordenar
-
+    fin:
+    pop edi
     pop esi
     pop ecx
     pop ebx
