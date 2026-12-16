@@ -9,225 +9,158 @@ section .text
     extern pHex_dw
     extern putchar
 
-    global capturarBin16
-    global desplegarArregloHex16
-    global contarBitsEncendidos
-    global filtrarParidadYRotar16
-    global ordenarDescendente16
+    global capturarTrama
+    global limpiarYNormalizarTrama
+    global decodificarBloques16
 
 section .bss
-    N equ 3
-    binarios resw 3
+    cadena resb 65
+    hexa resw 16
     
 
 section .data
 
 _start:
 
-    mov ebx, binarios
-    mov ecx, N
-    call capturarBin16
-
-    mov eax, 10
-    call putchar
-    
-    mov ebx, binarios
-    mov ecx, N
-    call desplegarArregloHex16
+    mov edi, cadena
+    call capturarTrama
 
     mov eax, 10
     call putchar
 
-    ;mov eax, 0
-    ;mov ax, [binarios+2]
-    ;call contarBitsEncendidos
-    ;mov eax, ecx
-    ;call putchar
-
-
-    mov ebx, binarios
-    mov ecx, N
-    call filtrarParidadYRotar16
+    mov esi, cadena
+    call limpiarYNormalizarTrama
+    ; se retorno eax
     push eax
-    call pHex_w
+    call putchar
+    mov eax, 10
+    call putchar
+    mov edx, cadena
+    call puts
 
-    pop ecx
-    cmp ecx, 0
-    je salir
-    mov ebx, binarios
-    call desplegarArregloHex16
+    pop eax
+    mov esi, cadena
+    mov edi, hexa
+    call decodificarBloques16
+    
 
     
-    mov ebx, binarios
-    call ordenarDescendente16
+
+
+    
 
     mov eax, 10
     call putchar
 
-    mov ebx, binarios
-    call desplegarArregloHex16
-
-
-
-    salir:
+    
     mov eax, 1
     mov ebx, 0
     int 0x80
 
-capturarBin16:
-    push ebx 
-    push ecx
+capturarTrama:
+    push edi
     push esi
 
     mov esi, 0
-
-    capturar:
-        push ecx
-        mov ecx, 16
-        mov edx, 0
-        mov eax, 0
-        elemento:
-            push ebx
-            push ecx
-            push edx
-            call getche
-            pop edx
-            pop ecx
-            pop ebx
-
-            cmp al, '0'
-            jb elemento
-            cmp al, '1'
-            ja elemento
-
-            sub al, '0'
-
-            shl dx, 1
-            or dl, al
-
-            loop elemento
-
-        mov eax, 10
-        call putchar 
-
-        mov [ebx+esi*2], dx
-        inc esi
-        pop ecx
-        loop capturar
+    mov ecx, 64
         
-    pop esi
-    pop ecx
-    pop ebx
-    ret
-
-desplegarArregloHex16:
-    push ebx
-    push ecx
-    push esi
-
-    mov esi, 0
-    mov eax, 0
-
-    mov al, '['
-    call putchar
-
-    desplegar:
-        mov ax, [ebx+esi*2]
-        call pHex_w
-        cmp ecx, 1
-        je sin_espacio
-        mov al, ' '
-        call putchar
-        sin_espacio:
-        inc esi
-        loop desplegar
-
-    mov al, ']'
-    call putchar
-
-    pop esi
-    pop ecx
-    pop ebx
-    ret
-
-contarBitsEncendidos:
-    mov ecx, 16
-    mov edx, 0
-    contar:
-        ror ax, 1
-        test ax, 0x0001
-        jz avanzar
-        inc edx
-        avanzar:
-    loop contar
-    mov ecx, edx
-    ret
-
-filtrarParidadYRotar16:
-    push ebx
-    push ecx
-    push esi
-    push edi
-
-    mov esi, 0
-    mov edi, 0
-    mov eax, 0
-
-    filtrar:
+    capturar:
+        push edi
         push ecx
-        mov ax, [ebx+esi*2]
-        push ecx
-        call contarBitsEncendidos
-        test ecx, 0x00000001
+        call getche
         pop ecx
-        jnz impar
-        ; par
-        ror ax, 8
-        xor ax, 0x000F
-        mov [ebx+edi*2], ax
-        inc edi
-        impar:
-        inc esi
-        pop ecx
-        loop filtrar
+        pop edi
 
-    mov eax, edi
-    pop edi
-    pop esi
-    pop ecx
-    pop ebx
-    ret
+        cmp al, '-'
+        jne capturar
+        jmp guardar
 
-ordenarDescendente16:
-    push ebx
-    push ecx
-    push esi
-    push edi
-    mov edi, ecx
-    cmp ecx, 1
-    je fin
-    dec edi
-    ordenar:
-        push ecx
-        mov ecx, edi
-        mov esi, 0
-        vueltas:
-            mov ax, [ebx+esi*2]
-            mov dx, [ebx+(esi+1)*2]
-            cmp dx, ax
-            jb siguiente
-            mov [ebx+esi*2], dx
-            mov [ebx+(esi+1)*2], ax
-            siguiente:
+        cmp al, 13
+        je terminar
+        
+        cmp al, '0'
+        jb capturar
+        cmp al, '9'
+        ja mayusculas
+        jmp guardar
+
+        mayusculas:
+        cmp al, 'A'
+        jb capturar
+        cmp al, 'F'
+        ja minusculas
+        jmp guardar
+
+        minusculas:
+        cmp al, 'a'
+        jb capturar
+        cmp al, 'f'
+        ja capturar
+        
+        guardar:
+            mov [edi+esi], al
             inc esi
-            loop vueltas
-        pop ecx
-        loop ordenar
-    fin:
+        loop capturar
+    terminar:
+        mov [edi+esi], 0
+
+    pop esi
+    pop edi 
+    ret
+
+
+limpiarYNormalizarTrama:
+    push esi
+    push edi
+    push ebx
+    mov edi, 0
+    mov ebx, 0
+    mov al, [esi+edi]
+    @@While:
+        cmp al, 0
+        je @@End_While
+
+        cmp al, '-'
+        je eliminar
+
+        cmp al, 'a'
+        jb avanzar
+        cmp al, 'f'
+        ja avanzar
+        sub al, 32
+
+        avanzar:
+        mov [esi+ebx], al
+        inc ebx 
+
+        eliminar:
+        inc edi
+        mov al, [esi+edi]
+
+        jmp @@While
+    @@End_While:
+    mov byte [esi+ebx], 0
+    mov eax, ebx
+
+    pop ebx
     pop edi
     pop esi
-    pop ecx
+    ret
+
+
+decodificarBloques16:
+    push esi
+    push edi
+    push ebx
+    mov ebx, 0
+    mov edx, 0
+
+    mo
+
+
     pop ebx
+    pop edi
+    pop esi 
     ret
 ; sudo apt-get update
 ; sudo apt-get install nasm
